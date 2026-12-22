@@ -1,0 +1,39 @@
+# Relative paths start from the project root.
+paths:
+  data: data/scifact
+  index: artifacts/index.json
+  results: results
+
+tokenizer: stem            # "stem" or "lemma"; rebuild the index after changing it
+
+bm25:
+  k1: 1.5
+  b:                       # length correction for each field
+    title: 0.3
+    abstract: 0.75
+    all: 0.75              # title + abstract as one field, for the plain BM25 row
+  field_weights:           # used by both field-aware rankers
+    title: 3.0
+    abstract: 1.0
+
+expansion:
+  max_synonyms: 2          # per query word
+  synonym_weight: 0.5      # original words count as 1.0
+
+phrase:
+  boost: 2.0               # score multiplier when the whole query appears as a phrase
+  rerank_depth: 100
+
+search:
+  top_k: 10
+  snippet_length: 200
+  system: field_weighted_bm25   # the system used by scripts/search.py
+
+# Rows of the results table, in order. The first is the baseline.
+systems:
+  - {name: tfidf, label: TF-IDF, ranker: tfidf}
+  - {name: bm25, label: "BM25 (single field)", ranker: bm25}
+  - {name: field_weighted_bm25, label: Field-weighted BM25, ranker: field_weighted_bm25}
+  - {name: bm25f, label: BM25F, ranker: bm25f}
+  - {name: fw_bm25_synonyms, label: Field-weighted BM25 + synonyms, ranker: field_weighted_bm25, expand: true}
+  - {name: fw_bm25_phrase, label: Field-weighted BM25 + phrase boost, ranker: field_weighted_bm25, phrase: true}
