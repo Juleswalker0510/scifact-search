@@ -12,9 +12,10 @@ bm25:
     title: 0.3
     abstract: 0.75
     all: 0.75              # title + abstract as one field, for the plain BM25 row
-  field_weights:           # used by both field-aware rankers
-    title: 3.0
-    abstract: 1.0
+  field_weights:           # chosen on the training claims, see notebook 02
+    field_weighted_bm25: {title: 0.5, abstract: 1.0}
+    bm25f: {title: 3.0, abstract: 1.0}
+    
 
 expansion:
   max_synonyms: 2          # per query word

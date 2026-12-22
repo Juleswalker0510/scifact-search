@@ -98,8 +98,8 @@ def build_engine(
     rankers = {
         "tfidf": lambda: TFIDFRanker(index),
         "bm25": lambda: FieldWeightedBM25(index, k1, {ALL: b[ALL]}, {ALL: 1.0}),
-        "field_weighted_bm25": lambda: FieldWeightedBM25(index, k1, b, weights),
-        "bm25f": lambda: BM25F(index, k1, b, weights),
+        "field_weighted_bm25": lambda: FieldWeightedBM25(index, k1, b, weights["field_weighted_bm25"]),
+        "bm25f": lambda: BM25F(index, k1, b, weights["bm25f"])
     }
 
     expander = None
