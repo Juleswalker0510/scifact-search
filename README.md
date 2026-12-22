@@ -2,10 +2,17 @@
 
 A search engine for biomedical abstracts, built from scratch in Python, that finds the papers relevant to a scientific claim.
 
-<!-- TODO: headline sentence once you have results, e.g. "nDCG@10 rose from X to Y". -->
+**BM25 raised nDCG@10 from 0.640 to 0.681 over TF-IDF on 300 held-out claims. Field weighting, synonyms and phrase matching added nothing further.**
 
 <!-- results:start -->
-*Run `python scripts/evaluate.py` to fill in this table.*
+| System | nDCG@10 | MRR@10 | Recall@10 | Recall@100 | P@10 |
+|---|---:|---:|---:|---:|---:|
+| TF-IDF | 0.640 | 0.590 | **0.821** | **0.916** | **0.090** |
+| BM25 (single field) | **0.681** | **0.645** | 0.806 | **0.916** | 0.089 |
+| Field-weighted BM25 | 0.677 | 0.642 | 0.803 | 0.913 | 0.089 |
+| BM25F | 0.675 | 0.639 | 0.803 | 0.913 | 0.089 |
+| Field-weighted BM25 + synonyms | 0.674 | 0.641 | 0.793 | 0.907 | 0.088 |
+| Field-weighted BM25 + phrase boost | 0.677 | 0.642 | 0.803 | 0.913 | 0.089 |
 <!-- results:end -->
 
 *300 held-out test claims, 5,183 abstracts. Higher is better; best in bold.*
@@ -41,12 +48,13 @@ You type a claim, such as "aspirin reduces heart attack risk", and the engine ra
 
 **What I learned**
 
-<!-- TODO: write this from your own results. Prompts:
-- Does BM25 beat TF-IDF, and how much of any gain comes from the fields?
-- Do field-weighted BM25 and BM25F differ, and why might they?
-- Do WordNet synonyms help on biomedical text? Give an example from notebook 03.
-- How often does the phrase boost apply to full-sentence claims?
--->
+- **BM25 beats TF-IDF by ordering results better, not by finding more.** It improved 73 claims and hurt 36. Recall@10 was slightly lower (0.806 vs 0.821), but the first relevant paper ranked higher (MRR@10 0.645 vs 0.590).
+- **Separate title and abstract fields didn't help.** Plain BM25 scored 0.681, field-weighted BM25 0.677 and BM25F 0.675, which are too close to separate. Titles are short, and plain BM25 already includes their words.
+- **BM25F is easier to tune.** On the training claims it scored 0.677 to 0.681 for any title weight from 1 to 8. Field-weighted BM25 fell from 0.672 to 0.541 as the weight rose from 0.5 to 8, because each field saturates separately.
+- **WordNet synonyms didn't help.** A small training gain (0.672 to 0.677) became a small test loss (0.677 to 0.674). WordNet often picks the wrong sense: "leads" adds "Pb", the metal.
+- **Whole-query phrase matching doesn't suit full-sentence claims.** It applied to 1 of 809 training claims.
+
+**Limitations:** I tuned only the title weight, not k1 or b. All the models match words, so they can't connect different terms for the same idea.
 
 ## How to run it
 
